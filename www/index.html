@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1320" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>استكانة | ملاذك الهادئ للنوم</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="starsLayer" class="stars-layer" aria-hidden="true"></div>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="app-container">
+    <header>
+      <div class="brand-wrap">
+        <h1 class="brand-title">استكانة</h1>
+        <span class="brand-sub">هدوءٌ يرافقك حتى النوم</span>
+      </div>
+      <button id="themeToggle" class="btn-3d btn-theme" type="button" aria-label="تبديل المظهر" title="تبديل الوضع المظلم والمشرق">
+        <span id="themeIcon" class="icon-slot"></span>
+      </button>
+    </header>
+
+    <section class="visualizer-zone">
+      <div id="breathingRing" class="breathing-ring">
+        <button id="playPauseBtn" class="btn-3d btn-play-main" type="button" aria-label="تشغيل أو إيقاف">
+          <span id="playIcon" class="play-icon"></span>
+          <span id="playLabel" class="play-label">تشغيل</span>
+        </button>
+      </div>
+
+      <div class="track-info">
+        <div id="currentTrackTitle" class="track-name">الصوت الأساسي</div>
+        <div id="playerStatus" class="track-status">جاهز للتشغيل</div>
+      </div>
+    </section>
+
+    <div class="volume-box">
+      <button id="muteBtn" class="btn-3d btn-mute-3d" type="button" aria-label="كتم الصوت" title="كتم / إلغاء الكتم">
+        <span id="muteIcon" class="icon-slot"></span>
+      </button>
+      <div class="volume-slider-wrap">
+        <input id="volumeSlider" class="blue-range" type="range" min="0" max="100" step="1" value="85" aria-label="مستوى الصوت" />
+      </div>
+      <span id="volumePercent" class="volume-percent">85%</span>
+    </div>
+
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title">
+          <span id="timerIcon" class="icon-slot icon-sm"></span>
+          <span>مؤقت النوم التلقائي</span>
+        </div>
+        <div id="countdownDisplay" class="countdown-badge">غير مفعّل</div>
+      </div>
+
+      <div class="timer-inputs">
+        <div class="time-field">
+          <label for="hoursInput">ساعات</label>
+          <input id="hoursInput" type="number" min="0" max="12" value="0" inputmode="numeric" />
+        </div>
+        <div class="time-field">
+          <label for="minutesInput">دقائق</label>
+          <input id="minutesInput" type="number" min="0" max="59" value="30" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="quick-presets">
+        <button class="btn-3d btn-preset" type="button" data-mins="15">15 د</button>
+        <button class="btn-3d btn-preset" type="button" data-mins="30">30 د</button>
+        <button class="btn-3d btn-preset" type="button" data-mins="60">1 س</button>
+        <button class="btn-3d btn-preset" type="button" data-mins="120">2 س</button>
+      </div>
+
+      <div class="timer-actions">
+        <button id="startTimerBtn" class="btn-3d btn-timer-start" type="button">تفعيل المؤقت</button>
+        <button id="cancelTimerBtn" class="btn-3d btn-timer-cancel" type="button">إلغاء</button>
+      </div>
+    </section>
+
+    <section class="section-card" style="margin-bottom: 0;">
+      <div class="section-header">
+        <div class="section-title">
+          <span id="libraryIcon" class="icon-slot icon-sm"></span>
+          <span>قائمة الاسترخاء</span>
+        </div>
+      </div>
+
+      <div class="music-library">
+        <div id="trackList" class="track-list"></div>
+
+        <input id="fileInput" type="file" accept=".mp3,audio/mpeg,audio/*,.m4a,.wav,.ogg,.aac" multiple hidden />
+        <button id="addMusicBtn" class="btn-3d btn-add-music" type="button">
+          <span id="addIcon" class="icon-slot icon-sm"></span>
+          <span>إضافة موسيقى من جهازك</span>
+        </button>
+      </div>
+    </section>
+
+    <p class="hint-text">
+      تستمر الموسيقى في العمل حتى بعد قفل شاشة الهاتف، وينخفض الصوت تدريجياً قبل انتهاء المؤقت.
+    </p>
+  </main>
+
+  <audio id="audioPlayer" loop preload="auto"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
