@@ -18,8 +18,20 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap add android
-      - run: npm install --no-save @capacitor/assets
-      - run: npx capacitor-assets generate --android
+      - name: Replace launcher icons
+        run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          RES=android/app/src/main/res
+          # احذف كل أيقونات Capacitor الافتراضية
+          rm -rf $RES/mipmap-* $RES/drawable-v24/ic_launcher_foreground.xml $RES/drawable/ic_launcher_background.xml
+          # ولّد أيقونتك بكل الأحجام
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${pair%%:*}; s=${pair##*:}
+            mkdir -p $RES/mipmap-$d
+            convert assets/icon-only.png -resize ${s}x${s} $RES/mipmap-$d/ic_launcher.png
+            cp $RES/mipmap-$d/ic_launcher.png $RES/mipmap-$d/ic_launcher_round.png
+          done
+          echo "Icons generated:" && find $RES -name "ic_launcher*"
       - run: npx cap sync android
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
