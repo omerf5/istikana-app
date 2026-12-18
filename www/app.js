@@ -103,6 +103,95 @@ function renderSingleSegmentDigit(ch) {
   `;
 }
 
+/* مولّد أرقام الساعة الليلية: سميكة ونظيفة بدون أي أجزاء باهتة من الخلف */
+const NIGHT_DIGIT_PATHS = {
+  '0': [
+    'M16 4 H58 L51 18 H23 Z',
+    'M63 9 L72 19 V50 L58 44 V22 Z',
+    'M58 58 L72 52 V83 L63 93 L54 80 Z',
+    'M16 98 L23 84 H51 L58 98 Z',
+    'M11 93 L2 83 V52 L16 58 V80 Z',
+    'M16 44 L2 50 V19 L11 9 L20 22 Z'
+  ],
+  '1': [
+    'M63 9 L72 19 V50 L58 44 V22 Z',
+    'M58 58 L72 52 V83 L63 93 L54 80 Z'
+  ],
+  '2': [
+    'M16 4 H58 L51 18 H23 Z',
+    'M63 9 L72 19 V50 L58 44 V22 Z',
+    'M15 51 L24 44 H50 L59 51 L50 58 H24 Z',
+    'M11 93 L2 83 V52 L16 58 V80 Z',
+    'M16 98 L23 84 H51 L58 98 Z'
+  ],
+  '3': [
+    'M16 4 H58 L51 18 H23 Z',
+    'M63 9 L72 19 V50 L58 44 V22 Z',
+    'M15 51 L24 44 H50 L59 51 L50 58 H24 Z',
+    'M58 58 L72 52 V83 L63 93 L54 80 Z',
+    'M16 98 L23 84 H51 L58 98 Z'
+  ],
+  '4': [
+    'M16 44 L2 50 V19 L11 9 L20 22 Z',
+    'M63 9 L72 19 V50 L58 44 V22 Z',
+    'M15 51 L24 44 H50 L59 51 L50 58 H24 Z',
+    'M58 58 L72 52 V83 L63 93 L54 80 Z'
+  ],
+  '5': [
+    'M16 4 H58 L51 18 H23 Z',
+    'M16 44 L2 50 V19 L11 9 L20 22 Z',
+    'M15 51 L24 44 H50 L59 51 L50 58 H24 Z',
+    'M58 58 L72 52 V83 L63 93 L54 80 Z',
+    'M16 98 L23 84 H51 L58 98 Z'
+  ],
+  '6': [
+    'M16 4 H58 L51 18 H23 Z',
+    'M16 44 L2 50 V19 L11 9 L20 22 Z',
+    'M15 51 L24 44 H50 L59 51 L50 58 H24 Z',
+    'M11 93 L2 83 V52 L16 58 V80 Z',
+    'M58 58 L72 52 V83 L63 93 L54 80 Z',
+    'M16 98 L23 84 H51 L58 98 Z'
+  ],
+  '7': [
+    'M16 4 H58 L51 18 H23 Z',
+    'M63 9 L72 19 V50 L58 44 V22 Z',
+    'M58 58 L72 52 V83 L63 93 L54 80 Z'
+  ],
+  '8': [
+    'M16 4 H58 L51 18 H23 Z',
+    'M63 9 L72 19 V50 L58 44 V22 Z',
+    'M58 58 L72 52 V83 L63 93 L54 80 Z',
+    'M16 98 L23 84 H51 L58 98 Z',
+    'M11 93 L2 83 V52 L16 58 V80 Z',
+    'M16 44 L2 50 V19 L11 9 L20 22 Z',
+    'M15 51 L24 44 H50 L59 51 L50 58 H24 Z'
+  ],
+  '9': [
+    'M16 4 H58 L51 18 H23 Z',
+    'M16 44 L2 50 V19 L11 9 L20 22 Z',
+    'M63 9 L72 19 V50 L58 44 V22 Z',
+    'M15 51 L24 44 H50 L59 51 L50 58 H24 Z',
+    'M58 58 L72 52 V83 L63 93 L54 80 Z',
+    'M16 98 L23 84 H51 L58 98 Z'
+  ]
+};
+
+function renderNightDigits(str) {
+  let html = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    const paths = NIGHT_DIGIT_PATHS[ch] || NIGHT_DIGIT_PATHS['0'];
+    const isOne = ch === '1';
+    const viewBox = isOne ? '46 0 34 102' : '0 0 74 102';
+    html += `
+      <svg class="night-digit-svg" viewBox="${viewBox}" aria-hidden="true">
+        ${paths.map((d) => `<path d="${d}"></path>`).join('')}
+      </svg>
+    `;
+  }
+  return html;
+}
+
 function renderDigitalClockString(str, options = {}) {
   const { unitSuffix = '', percentSuffix = '' } = options;
   let html = '<span class="seg-display">';
@@ -243,6 +332,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const themeToggle = document.getElementById('themeToggle');
   const themeIcon = document.getElementById('themeIcon');
 
+  const clockModeBtn = document.getElementById('clockModeBtn');
+  const clockOverlay = document.getElementById('clockOverlay');
+  const exitClockBtn = document.getElementById('exitClockBtn');
+  const clockHours = document.getElementById('clockHours');
+  const clockMinutes = document.getElementById('clockMinutes');
+  const clockColon = document.getElementById('clockColon');
+  const clockAmPm = document.getElementById('clockAmPm');
+
   const audio = document.getElementById('audioPlayer');
   const playPauseBtn = document.getElementById('playPauseBtn');
   const playIcon = document.getElementById('playIcon');
@@ -262,8 +359,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const hoursInput = document.getElementById('hoursInput');
   const minutesInput = document.getElementById('minutesInput');
-  const startTimerBtn = document.getElementById('startTimerBtn');
-  const cancelTimerBtn = document.getElementById('cancelTimerBtn');
+  const toggleTimerBtn = document.getElementById('toggleTimerBtn');
   const countdownDisplay = document.getElementById('countdownDisplay');
   const presetBtns = document.querySelectorAll('.btn-preset');
 
@@ -274,6 +370,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (timerIcon) timerIcon.innerHTML = ICONS.hourglass;
   if (libraryIcon) libraryIcon.innerHTML = ICONS.musicNote;
   if (addIcon) addIcon.innerHTML = ICONS.plus;
+
+  if (clockColon) {
+    clockColon.innerHTML = `
+      <span class="night-colon-wrap" aria-hidden="true">
+        <span class="night-colon-dot"></span>
+        <span class="night-colon-dot"></span>
+      </span>
+    `;
+  }
 
   function formatTrackTitle(title) {
     if (/^\d+$/.test(title)) {
@@ -320,6 +425,111 @@ document.addEventListener('DOMContentLoaded', async () => {
   enhanceTimeInputs();
   enhancePresetButtons();
 
+  /* ================= منطق وضع الساعة الليلية ================= */
+  let clockTimer = null;
+  let wakeLock = null;
+  let colonVisible = true;
+
+  function renderNightClock() {
+    if (!clockHours || !clockMinutes || !clockAmPm) return;
+    const now = new Date();
+    const h24 = now.getHours();
+    const mins = String(now.getMinutes()).padStart(2, '0');
+    const ampm = h24 >= 12 ? 'PM' : 'AM';
+
+    let h12 = h24 % 12;
+    if (h12 === 0) h12 = 12;
+
+    clockHours.innerHTML = renderNightDigits(String(h12).padStart(2, '0'));
+    clockMinutes.innerHTML = renderNightDigits(mins);
+    clockAmPm.textContent = ampm;
+
+    colonVisible = !colonVisible;
+    if (clockColon) {
+      clockColon.style.opacity = colonVisible ? '1' : '0.14';
+    }
+  }
+
+  async function enableClockOrientationAndWakeLock() {
+    try {
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (_) {}
+
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('landscape');
+      }
+    } catch (_) {}
+
+    try {
+      if ('wakeLock' in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (_) {}
+  }
+
+  async function disableClockOrientationAndWakeLock() {
+    try {
+      if (wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    } catch (_) {}
+
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+        screen.orientation.unlock();
+      }
+    } catch (_) {}
+
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  function openClockMode() {
+    if (!clockOverlay) return;
+    clockOverlay.classList.remove('hidden');
+    colonVisible = true;
+    renderNightClock();
+
+    clearInterval(clockTimer);
+    clockTimer = setInterval(renderNightClock, 1000);
+    enableClockOrientationAndWakeLock();
+  }
+
+  function closeClockMode() {
+    if (!clockOverlay) return;
+    clockOverlay.classList.add('hidden');
+    clearInterval(clockTimer);
+    clockTimer = null;
+    disableClockOrientationAndWakeLock();
+  }
+
+  if (clockModeBtn) {
+    clockModeBtn.addEventListener('click', openClockMode);
+  }
+  if (exitClockBtn) {
+    exitClockBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeClockMode();
+    });
+  }
+  if (clockOverlay) {
+    clockOverlay.addEventListener('dblclick', closeClockMode);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (clockOverlay && !clockOverlay.classList.contains('hidden') && document.visibilityState === 'visible') {
+      renderNightClock();
+      enableClockOrientationAndWakeLock();
+    }
+  });
+
   let baseVolume = 0.85;
   let lastVolume = 85;
   let isMuted = false;
@@ -350,6 +560,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (breathingRing) breathingRing.classList.toggle('playing', playing);
     if (playIcon) playIcon.innerHTML = playing ? ICONS.pause : ICONS.play;
     if (playLabel) playLabel.textContent = playing ? 'إيقاف' : 'تشغيل';
+  }
+
+  function updateTimerButtonUI(active) {
+    if (!toggleTimerBtn) return;
+    toggleTimerBtn.classList.toggle('is-active', active);
+    toggleTimerBtn.textContent = active ? 'إلغاء' : 'تفعيل المؤقت';
   }
 
   function renderTracks() {
@@ -623,16 +839,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
+  function cancelTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerEndTime = null;
+    fadingNow = false;
+    if (audio) audio.volume = baseVolume;
+    if (countdownDisplay) countdownDisplay.textContent = 'غير مفعّل';
+    updateTimerButtonUI(false);
+  }
+
   function tickTimer() {
     if (!timerEndTime) return;
     const rem = timerEndTime - Date.now();
     if (rem <= 0) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerEndTime = null;
-      fadingNow = false;
+      cancelTimer();
       stopPlayback();
-      if (audio) audio.volume = baseVolume;
       if (countdownDisplay) countdownDisplay.textContent = 'انتهى الوقت';
       setStatus('نتمنى لك نوماً هانئاً', false);
       return;
@@ -653,8 +875,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  if (startTimerBtn) {
-    startTimerBtn.addEventListener('click', () => {
+  if (toggleTimerBtn) {
+    toggleTimerBtn.addEventListener('click', () => {
+      if (timerEndTime) {
+        cancelTimer();
+        return;
+      }
+
       const h = hoursInput ? Math.max(0, parseInt(hoursInput.value, 10) || 0) : 0;
       const m = minutesInput ? Math.max(0, parseInt(minutesInput.value, 10) || 0) : 0;
       const ms = (h * 3600 + m * 60) * 1000;
@@ -665,23 +892,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       fadingNow = false;
       if (audio) audio.volume = baseVolume;
       timerEndTime = Date.now() + ms;
+      updateTimerButtonUI(true);
       if (audio && audio.paused) {
         startPlayback();
       }
       clearInterval(timerInterval);
       tickTimer();
       timerInterval = setInterval(tickTimer, 500);
-    });
-  }
-
-  if (cancelTimerBtn) {
-    cancelTimerBtn.addEventListener('click', () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerEndTime = null;
-      fadingNow = false;
-      if (audio) audio.volume = baseVolume;
-      if (countdownDisplay) countdownDisplay.textContent = 'غير مفعّل';
     });
   }
 
@@ -751,6 +968,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     currentTrackTitle.innerHTML = formatTrackTitle(tracks[currentIndex].title);
   }
   updatePlayUI(false);
+  updateTimerButtonUI(false);
   renderTracks();
 });
 
